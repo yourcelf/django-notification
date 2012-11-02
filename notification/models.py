@@ -52,16 +52,16 @@ class NoticeType(models.Model):
 
 
 # if this gets updated, the create() method below needs to be as well...
-NOTICE_MEDIA = (
+NOTICE_MEDIA = getattr(settings, 'NOTICE_MEDIA', (
     ("email", _("Email")),
     ("sms", _("Text Message")),
-)
+))
 
 # how spam-sensitive is the medium
-NOTICE_MEDIA_DEFAULTS = {
+NOTICE_MEDIA_DEFAULTS = getattr(settings, 'NOTICE_MEDIA_DEFAULTS', {
     "email": 2,
     "sms": 3,
-}
+})
 
 class NoticeSetting(models.Model):
     """
@@ -91,7 +91,9 @@ def get_notification_setting(user, notice_type, medium):
 
 
 def should_send(user, notice_type, medium):
-    return get_notification_setting(user, notice_type, medium).send
+    if medium in NOTICE_MEDIA_DEFAULTS:
+        return get_notification_setting(user, notice_type, medium).send
+    return False
 
 def send_multipart_email(subject, message, from_email, recipient_list, html_message=None, **kwargs):
     if not html_message:
